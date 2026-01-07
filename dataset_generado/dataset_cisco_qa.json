@@ -1,0 +1,522 @@
+[
+  {
+    "instruction": "¿Cómo configurar VLAN en Cisco IOS?",
+    "response": "Para crear una VLAN en IOS: 1. Switch(config)# vlan 10 2. Switch(config-vlan)# name VENTAS 3. Switch(config-vlan)# exit 4. Asignar puerto: Switch(config)# interface gi0/1 5. Switch(config-if)# switchport mode access 6. Switch(config-if)# switchport access vlan 10"
+  },
+  {
+    "instruction": "¿Diferencia entre trunk y access port?",
+    "response": "Access port lleva tráfico de una sola VLAN (sin etiquetar). Trunk port transporta múltiples VLANs usando etiquetado 802.1Q. Configuración trunk: switchport mode trunk, switchport trunk allowed vlan X,Y,Z"
+  },
+  {
+    "instruction": "Solucionar VLAN mismatch en trunk",
+    "response": "El error ocurre cuando las VLANs nativas difieren. Verificar con ’show interface trunk’ en ambos switches. Configurar misma VLAN nativa: switchport trunk native vlan X. Validar con ’show spanning-tree’ que no haya inconsistencias."
+  },
+  {
+    "instruction": "¿Cómo habilitar ruteo entre VLANs (Router-on-a-Stick)?",
+    "response": "Crear subinterfaces en el router: 1. interface gi0/0.10 2. encapsulation dot1q 10 3. ip address 192.168.10.1 255.255.255.0. Repetir para cada VLAN. El puerto del switch conectado al router debe ser ’switchport mode trunk’."
+  },
+  {
+    "instruction": "¿Comando para verificar el estado de VTP?",
+    "response": "’show vtp status’. Muestra el modo (Server, Client, Transparent), el número de revisión y el nombre del dominio. Si el número de revisión es mayor en un switch nuevo, puede borrar las VLANs de la red."
+  },
+  {
+    "instruction": "¿Qué es una SVI y cómo se configura?",
+    "response": "Switched Virtual Interface. Es la interfaz L3 de una VLAN. Configuración: 1. interface vlan 10 2. ip address 10.1.10.1 255.255.255.0 3. no shutdown. Requiere ’ip routing’ global para funcionar como gateway."
+  },
+  {
+    "instruction": "¿Para qué sirve el comando ’switchport nonegotiate’?",
+    "response": "Desactiva DTP (Dynamic Trunking Protocol). Evita que el puerto intente negociar un trunk automáticamente, mejorando la seguridad contra ataques de VLAN Hopping. Requiere que el puerto esté fijo en modo access o trunk."
+  },
+  {
+    "instruction": "¿Cómo configurar una VLAN de Voz?",
+    "response": "1. interface gi0/1 2. switchport mode access 3. switchport access vlan 10 (datos) 4. switchport voice vlan 20 (voz). Esto permite al teléfono IP etiquetar su tráfico mientras la PC conectada al teléfono no lo hace."
+  },
+  {
+    "instruction": "¿Qué es la VLAN Nativa?",
+    "response": "Es la VLAN cuyos marcos se envían sin etiqueta (untagged) a través de un enlace trunk 802.1Q. Por defecto es la VLAN 1. Es una buena práctica de seguridad cambiarla a una VLAN no utilizada."
+  },
+  {
+    "instruction": "¿Cómo borrar una VLAN de la base de datos?",
+    "response": "Switch(config)# no vlan 10. Si el switch está en modo VTP Server, este cambio se propagará a todos los switches del dominio."
+  },
+  {
+    "instruction": "¿Qué sucede si un puerto está en una VLAN que no existe?",
+    "response": "El puerto queda en estado ’inactive’ y no puede transmitir ni recibir tráfico. Se verifica con ’show vlan brief’, donde el puerto no aparecerá asignado a ninguna línea activa."
+  },
+  {
+    "instruction": "¿Cómo habilitar VTP versión 3 y por qué?",
+    "response": "’vtp version 3’. Soporta VLANs de rango extendido (1006-4094), permite propagar la base de datos de MST y ofrece mejor protección mediante contraseñas ocultas."
+  },
+  {
+    "instruction": "¿Cómo configurar Private VLANs (PVLANs) en modo Isolated?",
+    "response": "1. vlan 11 (secundaria) 2. private-vlan isolated 3. vlan 10 (primaria) 4. private-vlan association 11. Los puertos en la VLAN 11 no podrán hablar entre sí, solo con el puerto promiscuo."
+  },
+  {
+    "instruction": "¿Comando para ver la tabla de direcciones MAC de una VLAN específica?",
+    "response": "’show mac address-table vlan 10’. Útil para verificar si un dispositivo está aprendiendo correctamente la capa 2 en el segmento deseado."
+  },
+  {
+    "instruction": "¿Cómo limitar las VLANs permitidas en un trunk?",
+    "response": "Switch(config-if)# switchport trunk allowed vlan 10,20. Es vital usar el comando ’add’ si se quieren sumar más después: ’switchport trunk allowed vlan add 30’ para no sobrescribir la lista."
+  },
+  {
+    "instruction": "¿Diferencia en la creación de VLANs entre IOS y NX-OS?",
+    "response": "En NX-OS, las VLANs se crean igual (’vlan 10’), pero muchas funciones requieren activar ’features’ primero (ej. ’feature vtp’). Además, NX-OS usa por defecto ’no shutdown’ en las interfaces físicas."
+  },
+  {
+    "instruction": "¿Qué es el VTP Pruning?",
+    "response": "Función que evita el envío de tráfico de broadcast, multicast o unicast desconocido hacia switches que no tienen puertos activos en esas VLANs, ahorrando ancho de banda en los trunks."
+  },
+  {
+    "instruction": "¿Cómo configurar un puerto promiscuo en PVLAN?",
+    "response": "1. interface gi0/1 2. switchport mode private-vlan promiscuous 3. switchport private-vlan mapping 10 11 (primaria y secundaria)."
+  },
+  {
+    "instruction": "¿Cómo verificar inconsistencias de STP por VLAN?",
+    "response": "’show spanning-tree inconsistentports’. Muestra puertos bloqueados debido a discrepancias en la configuración de la VLAN nativa o Bridge ID."
+  },
+  {
+    "instruction": "¿Cómo resetear la configuración de VLAN de una interfaz?",
+    "response": "’default interface gi0/1’. Este comando devuelve la interfaz a su estado de fábrica (usualmente ’switchport access vlan 1’ y modo dinámico)."
+  },
+  {
+    "instruction": "¿Qué es el 802.1Q Tunneling (QinQ)?",
+    "response": "Permite a los proveedores de servicios transportar VLANs de clientes a través de su propia red. El switch del proveedor añade una segunda etiqueta 802.1Q: ’switchport mode dot1q-tunnel’."
+  },
+  {
+    "instruction": "¿Cómo ver el uso de recursos de hardware para VLANs en NX-OS?",
+    "response": "’show system internal pixm info l2-vlan’. NX-OS permite ver cómo se mapean las VLANs internas a los ASICs del hardware."
+  },
+  {
+    "instruction": "¿Cómo configurar el nombre de dominio y password en VTP?",
+    "response": "1. vtp domain CISCO 2. vtp password MYSECRET. Ambos deben coincidir en todos los switches para que las actualizaciones se sincronicen."
+  },
+  {
+    "instruction": "¿Qué es el rango extendido de VLANs?",
+    "response": "VLANs del ID 1006 al 4094. No se guardan en el archivo vlan.dat (excepto en VTP v3), sino en la running-config. Requieren modo VTP Transparent en versiones 1 y 2."
+  },
+  {
+    "instruction": "¿Cómo habilitar ruteo inter-VLAN en un switch multicapa?",
+    "response": "1. ip routing (global) 2. interface vlan 10 3. ip address 10.1.10.1 255.255.255.0. Asegurarse que la VLAN esté creada en la base de datos de Capa 2."
+  },
+  {
+    "instruction": "¿Comando para ver qué interfaces son trunks y qué encapsulación usan?",
+    "response": "’show interfaces trunk’. Indica si es 802.1Q o ISL (obsoleto) y el estado de la negociación."
+  },
+  {
+    "instruction": "¿Cómo forzar un puerto a que nunca sea trunk?",
+    "response": "’switchport mode access’. Esto desactiva la negociación DTP para convertir el puerto en trunk, forzándolo a ser siempre un puerto de usuario final."
+  },
+  {
+    "instruction": "¿Qué es el VLAN ID 0 y 4095?",
+    "response": "El ID 0 se usa para prioridad de capa 2 sin ID de VLAN. El 4095 está reservado para uso interno o para descartar marcos (discard). Ninguno puede ser configurado manualmente."
+  },
+  {
+    "instruction": "¿Cómo habilitar el etiquetado de la VLAN Nativa globalmente?",
+    "response": "’vlan dot1q tag native’. Esto añade una etiqueta 802.1Q incluso a la VLAN nativa, mitigando ataques de ’Double Tagging’."
+  },
+  {
+    "instruction": "¿Diferencia entre ’shutdown’ en una SVI y en la VLAN?",
+    "response": "’shutdown’ en la SVI (interface vlan 10) baja la interfaz L3. ’shutdown’ dentro del submodo ’vlan 10’ desactiva toda la Capa 2 para esa VLAN en el switch."
+  },
+  {
+    "instruction": "¿Cómo configurar el MTU para una VLAN en un switch Catalyst?",
+    "response": "El MTU suele configurarse a nivel de interfaz física o global: ’system mtu jumbo 9000’. En NX-OS se puede definir por policy-map o a nivel de interface."
+  },
+  {
+    "instruction": "¿Cómo verificar qué puertos están asignados a la VLAN 10 rápidamente?",
+    "response": "’show vlan id 10’. Muestra el nombre, estado y todos los puertos de acceso asociados."
+  },
+  {
+    "instruction": "¿Cómo configurar VTP en modo Transparent?",
+    "response": "’vtp mode transparent’. El switch no sincroniza su base de datos con otros, pero reenvía los anuncios de VTP que recibe por sus trunks."
+  },
+  {
+    "instruction": "¿Para qué sirve el comando ’switchport trunk native vlan tag’?",
+    "response": "Similar al comando global, fuerza el etiquetado de la VLAN nativa específicamente en esa interfaz trunk para evitar saltos de VLAN."
+  },
+  {
+    "instruction": "¿Qué comando muestra el contador de paquetes por VLAN?",
+    "response": "’show vlan counters’. Permite ver cuántos marcos unicast, multicast y broadcast han pasado por la VLAN (disponible en switches de gama alta)."
+  },
+  {
+    "instruction": "¿Cómo asignar un rango de puertos a una VLAN?",
+    "response": "1. interface range gi0/1 - 24 2. switchport mode access 3. switchport access vlan 10."
+  },
+  {
+    "instruction": "¿Qué ocurre si el switch recibe un marco con un VLAN ID que no tiene en su base de datos?",
+    "response": "El switch descarta el marco inmediatamente (excepto si el puerto es un túnel QinQ)."
+  },
+  {
+    "instruction": "¿Cómo configurar una VLAN secundaria de comunidad (Community) en PVLAN?",
+    "response": "1. vlan 12 2. private-vlan community. Los puertos en esta VLAN pueden hablar entre sí y con el puerto promiscuo, pero no con otras comunidades."
+  },
+  {
+    "instruction": "¿Comando para ver el estado de las Private VLANs?",
+    "response": "’show vlan private-vlan’. Muestra la relación entre VLANs primarias y sus secundarias asociadas."
+  },
+  {
+    "instruction": "¿Cómo deshabilitar VTP completamente en un switch?",
+    "response": "’vtp mode off’ (disponible en versiones recientes de IOS y NX-OS). Detiene todo el procesamiento y reenvío de paquetes VTP."
+  },
+  {
+    "instruction": "¿Cómo crear una VLAN en un Switch Nexus paso a paso?",
+    "response": "1. conf t 2. vlan 100 3. name STORAGE 4. state active 5. no shutdown."
+  },
+  {
+    "instruction": "¿Cómo configurar el bridge prioritario de STP para una VLAN?",
+    "response": "’spanning-tree vlan 10 priority 4096’ (la prioridad debe ser múltiplo de 4096)."
+  },
+  {
+    "instruction": "¿Qué es el comando ’switchport autostate exclude’?",
+    "response": "Se aplica en un puerto físico. Evita que el estado de ese puerto influya en si la SVI de la VLAN sube o baja (up/down)."
+  },
+  {
+    "instruction": "¿Cómo configurar un Trunk en un puerto Nexus?",
+    "response": "1. interface eth1/1 2. switchport mode trunk 3. switchport trunk allowed vlan 10-20. (Nota: Nexus no requiere el comando ’encapsulation dot1q’)."
+  },
+  {
+    "instruction": "¿Cómo mover la base de datos de VLANs de un switch a otro manualmente?",
+    "response": "Copiando el archivo ’vlan.dat’ de la flash de un switch a otro, aunque lo estándar es usar VTP o scripts de configuración."
+  },
+  {
+    "instruction": "¿Por qué no se recomienda usar la VLAN 1 para administración?",
+    "response": "Por ser la VLAN por defecto, es el objetivo principal de ataques. Se recomienda crear una VLAN dedicada (ej. VLAN 99) para SSH/SNMP."
+  },
+  {
+    "instruction": "¿Qué es el ’VTP Revision Number’?",
+    "response": "Es un contador de 32 bits que aumenta con cada cambio en las VLANs. El switch con el número más alto dicta la configuración al resto del dominio."
+  },
+  {
+    "instruction": "¿Cómo resetear el Revision Number de VTP a 0?",
+    "response": "Cambiando el switch a ’vtp mode transparent’ y luego regresándolo a ’server’ o ’client’, o cambiando el nombre del dominio VTP a uno temporal y volviendo al original."
+  },
+  {
+    "instruction": "¿Cómo configurar una interfaz L3 (Routed Port) en un switch en lugar de una SVI?",
+    "response": "1. interface gi0/1 2. no switchport 3. ip address 10.1.1.1 255.255.255.0. Esto elimina las funciones de VLAN de la interfaz física."
+  },
+  {
+    "instruction": "¿Comando para ver inconsistencias de tipo de puerto (Access/Trunk) en los extremos de un enlace?",
+    "response": "’show interface switchport’. Permite comparar ’Administrative Mode’ y ’Operational Mode’ para detectar fallos de negociación."
+  },
+  {
+    "instruction": "¿Cómo configurar acceso SSH con autenticación local y privilegio 15?",
+    "response": "1. ip domain-name lab.com 2. crypto key generate rsa modulus 2048 3. username admin privilege 15 secret Cisc0123 4. line vty 0 15 5. login local 6. transport input ssh Verificación: ’show ip ssh’ y ’show line vty’."
+  },
+  {
+    "instruction": "¿Cómo proteger el puerto de consola con contraseña y timeout?",
+    "response": "1. line console 0 2. password StrongPass123 3. login 4. exec-timeout 5 0 5. logging synchronous Verificación: ’show line console 0’."
+  },
+  {
+    "instruction": "¿Cómo configurar un EtherChannel L2 (LACP) entre dos switches?",
+    "response": "1. interface range gi0/1 - 2 2. channel-group 1 mode active 3. interface port-channel 1 4. switchport mode trunk Verificación: ’show etherchannel summary’ y ’show interfaces port-channel 1’."
+  },
+  {
+    "instruction": "¿Cómo configurar un servidor DHCP básico en un switch multicapa?",
+    "response": "1. ip dhcp excluded-address 192.168.1.1 192.168.1.10 2. ip dhcp pool CLIENTES 3. network 192.168.1.0 255.255.255.0 4. default-router 192.168.1.1 5. dns-server 8.8.8.8 Verificación: ’show ip dhcp binding’ y ’show ip dhcp pool’."
+  },
+  {
+    "instruction": "¿Cómo configurar el envío de logs a un servidor Syslog externo?",
+    "response": "1. logging host 10.1.1.50 2. logging trap informational 3. logging source-interface Loopback0 4. service timestamps log datetime msec Verificación: ’show logging’."
+  },
+  {
+    "instruction": "¿Cómo sincronizar la hora del switch mediante NTP?",
+    "response": "1. ntp server 162.159.200.1 2. ntp source vlan 10 3. clock timezone GMT -5 Verificación: ’show ntp associations’ y ’show ntp status’."
+  },
+  {
+    "instruction": "¿Cómo configurar la resolución de nombres (DNS) en el switch?",
+    "response": "1. ip domain-lookup 2. ip name-server 8.8.8.8 3. ip name-server 1.1.1.1 Verificación: ping google.com (para probar resolución)."
+  },
+  {
+    "instruction": "¿Cómo configurar SNMP v2c con una comunidad de solo lectura?",
+    "response": "1. snmp-server community PUBLIC RO 2. snmp-server contact ADMIN_RED 3. snmp-server location DATA_CENTER_1 Verificación: ’show snmp community’."
+  },
+  {
+    "instruction": "¿Cómo configurar SNMP v3 con usuario, autenticación (SHA) y cifrado (AES)?",
+    "response": "1. snmp-server group MONITOR v3 priv 2. snmp-server user ADMIN MONITOR v3 auth sha Pass123 priv aes 128 Priv456 Verificación: ’show snmp user’."
+  },
+  {
+    "instruction": "¿Cómo configurar una sesión de SPAN (Port Mirroring) local?",
+    "response": "1. monitor session 1 source interface gi0/1 2. monitor session 1 destination interface gi0/24 Verificación: ’show monitor session 1’."
+  },
+  {
+    "instruction": "¿Cómo configurar un IP SLA para monitorear el ping hacia el Gateway?",
+    "response": "1. ip sla 10 2. icmp-echo 192.168.1.1 source-interface vlan 1 3. frequency 5 4. ip sla schedule 10 life forever start-time now Verificación: ’show ip sla configuration’ y ’show ip sla statistics’."
+  },
+  {
+    "instruction": "¿Cómo configurar Port-Security estático con máximo 2 direcciones MAC?",
+    "response": "1. interface gi0/5 2. switchport mode access 3. switchport port-security 4. switchport port-security maximum 2 5. switchport port-security violation shutdown Verificación: ’show port-security interface gi0/5’."
+  },
+  {
+    "instruction": "¿Cómo habilitar DHCP Snooping para evitar servidores DHCP falsos?",
+    "response": "1. ip dhcp snooping 2. ip dhcp snooping vlan 10 3. interface gi0/24 (puerto hacia el servidor real) 4. ip dhcp snooping trust Verificación: ’show ip dhcp snooping’."
+  },
+  {
+    "instruction": "¿Cómo configurar AAA para autenticación de login usando RADIUS?",
+    "response": "1. aaa new-model 2. radius server MY_RADIUS 3. address ipv4 10.1.1.100 auth-port 1812 acct-port 1813 4. key shared_secret 5. aaa authentication login default group radius local Verificación: ’show aaa sessions’ y ’test aaa group radius’."
+  },
+  {
+    "instruction": "¿Cómo habilitar Dynamic ARP Inspection (DAI)?",
+    "response": "1. ip arp inspection vlan 10 2. interface gi0/24 (puerto confiable) 3. ip arp inspection trust Verificación: ’show ip arp inspection interfaces’."
+  },
+  {
+    "instruction": "¿Cómo habilitar el cifrado de todas las contraseñas de texto plano?",
+    "response": "service password-encryption Verificación: ’show running-config’ (verificar que los passwords no sean legibles)."
+  },
+  {
+    "instruction": "¿Cómo configurar el Banner del día (MOTD)?",
+    "response": "banner motd # SOLO PERSONAL AUTORIZADO # Verificación: Intentar iniciar sesión para ver el mensaje."
+  },
+  {
+    "instruction": "¿Cómo configurar Port-Security con aprendizaje \"Sticky\"?",
+    "response": "1. interface gi0/10 2. switchport port-security 3. switchport port-security mac-address sticky Verificación: ’show running-config interface gi0/10’ (las MAC aparecerán en la config)."
+  },
+  {
+    "instruction": "¿Cómo configurar un EtherChannel de Capa 3?",
+    "response": "1. interface range gi0/1 - 2 2. no switchport 3. channel-group 5 mode desirable 4. interface port-channel 5 5. ip address 10.5.5.1 255.255.255.252 Verificación: ’show ip interface brief’ y ’show etherchannel summary’."
+  },
+  {
+    "instruction": "¿Cómo configurar SSH para que solo use la versión 2?",
+    "response": "ip ssh version 2 Verificación: ’show ip ssh’."
+  },
+  {
+    "instruction": "¿Cómo configurar una ACL para restringir el acceso a las líneas VTY?",
+    "response": "1. access-list 50 permit 192.168.1.10 2. line vty 0 15 3. access-class 50 in Verificación: ’show access-lists 50’."
+  },
+  {
+    "instruction": "¿Cómo configurar BPDU Guard en un puerto de acceso?",
+    "response": "1. interface gi0/1 2. spanning-tree portfast 3. spanning-tree bpduguard enable Verificación: ’show spanning-tree interface gi0/1 detail’."
+  },
+  {
+    "instruction": "¿Cómo configurar Root Guard para proteger el Root Bridge de STP?",
+    "response": "1. interface gi0/24 2. spanning-tree guard root Verificación: ’show spanning-tree inconsistentports’."
+  },
+  {
+    "instruction": "¿Cómo habilitar la detección de errores por Port-Security (Err-disable recovery)?",
+    "response": "1. errdisable recovery cause psecure-violation 2. errdisable recovery interval 300 Verificación: ’show errdisable recovery’."
+  },
+  {
+    "instruction": "¿Cómo configurar IP Source Guard?",
+    "response": "1. ip dhcp snooping 2. interface gi0/2 3. ip verify source Verificación: ’show ip verify source’."
+  },
+  {
+    "instruction": "¿Cómo configurar SNMP Traps para enviar alertas al NMS?",
+    "response": "1. snmp-server host 10.1.1.100 version 2c PUBLIC 2. snmp-server enable traps Verificación: ’show snmp host’."
+  },
+  {
+    "instruction": "¿Cómo crear una cuenta de usuario con contraseña tipo Scrypt (Type 9)?",
+    "response": "username superadmin algorithm-type scrypt secret MyPass123 Verificación: ’show running-config | include username’."
+  },
+  {
+    "instruction": "¿Cómo verificar los vecinos conectados directamente vía CDP?",
+    "response": "’show cdp neighbors’ o ’show cdp neighbors detail’."
+  },
+  {
+    "instruction": "¿Cómo desactivar CDP globalmente por seguridad?",
+    "response": "no cdp run Verificación: ’show cdp’."
+  },
+  {
+    "instruction": "¿Cómo configurar LLDP en lugar de CDP?",
+    "response": "1. lldp run 2. interface gi0/1 3. lldp transmit 4. lldp receive Verificación: ’show lldp neighbors’."
+  },
+  {
+    "instruction": "¿Cómo configurar la recuperación de contraseña (password recovery) en el registro?",
+    "response": "config-register 0x2102 (valor normal) o 0x2142 (para saltar la config al arrancar). Verificación: ’show version’."
+  },
+  {
+    "instruction": "¿Cómo limitar el número de intentos fallidos de login (Login Block)?",
+    "response": "login block-for 60 attempts 3 within 30 Verificación: ’show login failures’."
+  },
+  {
+    "instruction": "¿Cómo configurar un Gateway de último recurso?",
+    "response": "ip default-gateway 192.168.1.254 Verificación: ’show ip interface brief’."
+  },
+  {
+    "instruction": "¿Cómo asignar una dirección IP de gestión a la VLAN 1?",
+    "response": "1. interface vlan 1 2. ip address 192.168.1.10 255.255.255.0 3. no shutdown Verificación: ’show interface vlan 1’."
+  },
+  {
+    "instruction": "¿Cómo configurar el reloj del switch manualmente?",
+    "response": "clock set 12:00:00 31 Dec 2025 Verificación: ’show clock’."
+  },
+  {
+    "instruction": "¿Cómo deshabilitar puertos no utilizados de forma masiva?",
+    "response": "1. interface range gi0/13 - 24 2. shutdown Verificación: ’show interface status’."
+  },
+  {
+    "instruction": "¿Cómo configurar Storm Control para tráfico de Broadcast?",
+    "response": "1. interface gi0/1 2. storm-control broadcast level 10.0 3. storm-control action shutdown Verificación: ’show storm-control broadcast’."
+  },
+  {
+    "instruction": "¿Cómo configurar un servidor de tiempo local (NTP Master)?",
+    "response": "ntp master 3 Verificación: ’show ntp status’."
+  },
+  {
+    "instruction": "¿Cómo verificar la utilización del ancho de banda en un EtherChannel?",
+    "response": "’show interfaces port-channel 1’ (revisar ’input rate’ y ’output rate’)."
+  },
+  {
+    "instruction": "¿Cómo configurar un puerto para que pertenezca a un grupo de IP SLA Responder?",
+    "response": "ip sla responder tcp-connect port 5000 Verificación: ’show ip sla responder’."
+  },
+  {
+    "instruction": "¿Cómo configurar el log para que se guarde en un buffer local?",
+    "response": "logging buffered 16384 Verificación: ’show logging’."
+  },
+  {
+    "instruction": "¿Cómo configurar autenticación PAP para un enlace serial?",
+    "response": "1. interface s0/0/0 2. ppp authentication pap 3. ppp pap sent-username USER password PASS Verificación: ’show interface s0/0/0’."
+  },
+  {
+    "instruction": "¿Cómo configurar el intervalo de envío de keepalives en una interfaz?",
+    "response": "1. interface gi0/1 2. keepalive 10 Verificación: ’show interface gi0/1’."
+  },
+  {
+    "instruction": "¿Cómo configurar un track de IP SLA para ruteo estático?",
+    "response": "1. track 1 ip sla 10 state 2. ip route 0.0.0.0 0.0.0.0 10.1.1.1 track 1 Verificación: ’show track’."
+  },
+  {
+    "instruction": "¿Cómo forzar la negociación de velocidad a 1000 Mbps?",
+    "response": "1. interface gi0/1 2. speed 1000 3. duplex full Verificación: ’show interface gi0/1’."
+  },
+  {
+    "instruction": "¿Cómo ver el estado de energía de un switch PoE?",
+    "response": "’show power inline’."
+  },
+  {
+    "instruction": "¿Cómo configurar el switch para que resuelva nombres DNS solo en una interfaz específica?",
+    "response": "ip domain-lookup (global) y configurar ’ip name-server’. Verificación: ’show hosts’."
+  },
+  {
+    "instruction": "¿Cómo evitar que los mensajes de log interrumpan lo que escribes en consola?",
+    "response": "line con 0 -> logging synchronous Verificación: Entrar a config y esperar un log; el cursor se mantendrá limpio."
+  },
+  {
+    "instruction": "¿Cómo ver la cantidad de memoria flash libre?",
+    "response": "’dir flash:’ o ’show flash:’."
+  },
+  {
+    "instruction": "¿Cómo copiar la configuración actual a un servidor TFTP?",
+    "response": "copy running-config tftp: -> Dirección: 10.1.1.50 -> Nombre: switch-backup Verificación: Revisar el archivo en el servidor TFTP."
+  },
+  {
+    "instruction": "¿Cómo verificar las direcciones IP asignadas actualmente por el servidor DHCP del switch?",
+    "response": "show ip dhcp binding Muestra la dirección IP, la dirección MAC del cliente, la expiración del contrato y el tipo de asignación."
+  },
+  {
+    "instruction": "¿Cómo ver el estado de los pools de DHCP y cuántas direcciones quedan disponibles?",
+    "response": "show ip dhcp pool Detalla el rango de red, las direcciones utilizadas, las direcciones excluidas y el conteo de direcciones libres."
+  },
+  {
+    "instruction": "¿Cómo verificar si el switch está sincronizado con un servidor NTP y cuál es su estrato?",
+    "response": "show ntp status Muestra el estado de sincronización, el reloj de referencia, el estrato actual y la precisión del tiempo."
+  },
+  {
+    "instruction": "¿Cómo ver la lista de servidores NTP configurados y el estado de la asociación con cada uno?",
+    "response": "show ntp associations Indica con qué servidor se ha logrado la sincronización (marcado con un asterisco) y la demora/dispersión de cada uno."
+  },
+  {
+    "instruction": "¿Cómo visualizar los logs almacenados en el buffer de la memoria RAM?",
+    "response": "show logging Muestra los mensajes del sistema, el tamaño del buffer, los filtros aplicados y el estado del registro hacia servidores Syslog."
+  },
+  {
+    "instruction": "¿Cómo verificar si el switch tiene habilitada la resolución de nombres DNS?",
+    "response": "show hosts Muestra los servidores de nombres (DNS servers) configurados, el dominio predeterminado y la caché de nombres resueltos."
+  },
+  {
+    "instruction": "¿Cómo ver la tabla de enrutamiento IP para verificar las rutas aprendidas y estáticas?",
+    "response": "show ip route Muestra el gateway de último recurso y todas las redes conectadas, estáticas o dinámicas (OSPF, EIGRP, etc.)."
+  },
+  {
+    "instruction": "¿Cómo verificar una ruta específica para un destino en la tabla de ruteo?",
+    "response": "show ip route [dirección_IP] Proporciona detalles específicos sobre la métrica, la distancia administrativa y la interfaz de salida para ese destino."
+  },
+  {
+    "instruction": "¿Cómo comprobar el estado actual y los resultados de las operaciones de IP SLA?",
+    "response": "show ip sla statistics Muestra el éxito o fallo de las últimas operaciones, el tiempo de respuesta (RTT) y el código de retorno."
+  },
+  {
+    "instruction": "¿Cómo ver la configuración de los parámetros definidos para una operación IP SLA?",
+    "response": "show ip sla configuration Detalla el tipo de operación (ICMP Echo, UDP Jitter, etc.), el destino, la frecuencia y el tiempo de vida (lifetime)."
+  },
+  {
+    "instruction": "¿Cómo ver un resumen del estado de todos los Port-Channels (EtherChannel) configurados?",
+    "response": "show etherchannel summary Muestra el estado del grupo (U=Up, D=Down) y el estado de cada interfaz física miembro (P=bundled, I=standalone)."
+  },
+  {
+    "instruction": "¿Cómo verificar el protocolo de negociación (LACP o PAgP) usado en un EtherChannel?",
+    "response": "show etherchannel port-channel Detalla el protocolo de control de agregación, el ID del grupo y el tiempo que lleva activo el canal."
+  },
+  {
+    "instruction": "¿Cómo verificar el balanceo de carga (hash) configurado para los EtherChannels?",
+    "response": "show etherchannel load-balance Indica si el switch está usando la IP de origen, MAC de destino u otro algoritmo para distribuir el tráfico entre los enlaces."
+  },
+  {
+    "instruction": "¿Cómo auditar el estado global de Port-Security en todo el switch?",
+    "response": "show port-security Muestra un resumen de cuántas interfaces tienen habilitada la seguridad, cuántas violaciones han ocurrido y cuántos puertos están bloqueados."
+  },
+  {
+    "instruction": "¿Cómo ver las direcciones MAC aprendidas bajo la configuración de Port-Security?",
+    "response": "show port-security address Lista las direcciones MAC seguras, la VLAN a la que pertenecen, el puerto y el tipo de aprendizaje (Static/Sticky/Dynamic)."
+  },
+  {
+    "instruction": "¿Cómo diagnosticar la seguridad de un puerto específico, incluyendo el conteo de violaciones?",
+    "response": "show port-security interface [nombre_interfaz] Muestra el estado de seguridad, el modo de violación (Shutdown/Restrict/Protect) y cuántas MACs se permiten como máximo."
+  },
+  {
+    "instruction": "¿Cómo verificar la configuración de SNMP, incluyendo el motor de ID y los contactos?",
+    "response": "show snmp Proporciona estadísticas de paquetes SNMP enviados/recibidos, el nombre del contacto y la ubicación del sistema."
+  },
+  {
+    "instruction": "¿Cómo ver los usuarios configurados para SNMP v3 y sus niveles de seguridad?",
+    "response": "show snmp user Detalla el nombre del usuario, el grupo al que pertenece y los algoritmos de autenticación (SHA/MD5) y cifrado (AES/DES) usados."
+  },
+  {
+    "instruction": "¿Cómo verificar los grupos de SNMP v3 y los privilegios de acceso (vistas)?",
+    "response": "show snmp group Muestra los niveles de seguridad del grupo (noauth, auth, priv) y las listas de acceso asociadas a cada vista."
+  },
+  {
+    "instruction": "¿Cómo visualizar todas las Access Control Lists (ACL) configuradas y sus reglas?",
+    "response": "show access-lists Muestra tanto las ACL estándar como las extendidas, detallando cada línea de permiso o denegación."
+  },
+  {
+    "instruction": "¿Cómo verificar cuántas veces se ha ejecutado una línea específica de una ACL (hit counts)?",
+    "response": "show ip access-lists [nombre_o_número] Muestra el contador de coincidencias por cada línea, útil para determinar si una regla está filtrando tráfico realmente."
+  },
+  {
+    "instruction": "¿Cómo ver qué ACL está aplicada a una interfaz específica y en qué dirección?",
+    "response": "show ip interface [nombre_interfaz] Dentro de la salida extensa, indica qué ACL está activa para tráfico entrante (Inbound) y saliente (Outbound)."
+  },
+  {
+    "instruction": "¿Cómo verificar el estado de las interfaces lógicas (SVI) y físicas en una sola tabla?",
+    "response": "show ip interface brief Es el comando esencial para ver la IP asignada y si la capa física y de protocolo están \"Up/Up\"."
+  },
+  {
+    "instruction": "¿Cómo ver las estadísticas de tráfico acumuladas en un Port-Channel?",
+    "response": "show interfaces port-channel [número] Muestra el ancho de banda total, el uso de entrada/salida y si existen errores de CRC o colisiones en el canal lógico."
+  },
+  {
+    "instruction": "¿Cómo verificar si hay conflictos de direcciones IP detectados por el servidor DHCP?",
+    "response": "show ip dhcp conflict Muestra una lista de direcciones IP que el servidor intentó asignar pero que ya estaban activas en la red (detectado vía Gratuitous ARP)."
+  },
+  {
+    "instruction": "¿Cómo comprobar el historial de cambios en el tiempo de sistema (Clock)?",
+    "response": "show clock detail Muestra la hora actual, la zona horaria y si el tiempo ha sido sincronizado por NTP o configurado manualmente."
+  },
+  {
+    "instruction": "¿Cómo ver los mensajes de log filtrados por nivel de severidad?",
+    "response": "show logging | include [severity_level] Permite buscar rápidamente errores críticos, alertas o mensajes informativos específicos en el buffer."
+  },
+  {
+    "instruction": "¿Cómo verificar la tabla de ARP para ver la resolución de IP a MAC?",
+    "response": "show arp Muestra el mapeo de direcciones IP a MAC, la edad de la entrada y la interfaz por la cual se aprendió."
+  },
+  {
+    "instruction": "¿Cómo ver los parámetros de tiempo de espera y reintentos para las consultas DNS?",
+    "response": "show ip dns view Muestra la configuración avanzada de las vistas DNS, incluyendo timeouts y configuraciones de resolución interna."
+  },
+  {
+    "instruction": "¿Cómo verificar qué puertos están en estado \"error-disabled\" debido a violaciones de seguridad?",
+    "response": "show interfaces status err-disabled Muestra la interfaz y la causa (psecure-violation) por la cual el puerto fue desactivado automáticamente."
+  }
+]
