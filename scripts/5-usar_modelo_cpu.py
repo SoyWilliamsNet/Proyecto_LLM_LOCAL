@@ -59,8 +59,11 @@ def preguntar(pregunta):
     # Limpiar formato
     if "assistant<|end_header_id|>" in respuesta:
         respuesta = respuesta.split("assistant<|end_header_id|>")[-1].strip()
+    elif pregunta in respuesta:
+        # Corta la pregunta del output y toma solo la respuesta
+        respuesta = respuesta.replace(pregunta, "").strip()
     
-    respuesta = respuesta.replace("user\n", "").replace("assistant\n", "")
+    respuesta = respuesta.replace("user\n", "").replace("assistant\n", "").strip()
     
     print("\r" + " "*50 + "\r", end='')  # Borrar mensaje
     return respuesta.strip()
